@@ -3,7 +3,7 @@
   "feature": "f711",
   "branchName": "feat/f711",
   "createdAt": "2026-12-21T03:23:36.824Z",
-  "updatedAt": "2026-12-21T03:23:36.824Z",
+  "updatedAt": "2026-12-21T03:26:22.169Z",
   "userStories": [
     {
       "id": "US-001",
@@ -18,14 +18,17 @@
         "math"
       ],
       "dependencies": [],
-      "status": "pending",
-      "passes": false,
+      "status": "passed",
+      "passes": true,
       "attempts": 0,
       "escalations": [],
       "routing": {
         "complexity": "simple",
         "testStrategy": "tdd-simple",
-        "reasoning": "Purely additive single-function change: one new pure source module and its matching bun:test file, no new abstractions or dependencies, no security concerns."
+        "reasoning": "Purely additive single-function change: one new pure source module and its matching bun:test file, no new abstractions or dependencies, no security concerns.",
+        "initialComplexity": "simple",
+        "modelTier": "fast",
+        "initialModelTier": "fast"
       },
       "contextFiles": [
         "src/math.ts",
@@ -42,11 +45,33 @@
         "`square` is callable through the type `(n: number) => number` when imported as a named export.",
         "Existing exports `add(2, 3)` return `5` and `negate(5)` return `-5` unchanged."
       ],
+      "workdirSource": "defaulted",
+      "priorErrors": [],
+      "priorFailures": [],
+      "storyPoints": 1,
+      "classifierDecision": {
+        "mode": "shadow",
+        "model": "openrouter/perplexity/pplx-decider-flash-v1.2",
+        "level": 2,
+        "complexity": "medium",
+        "rung": {
+          "tier": "balanced"
+        },
+        "confidence": 0.9175883116387431,
+        "answers": {
+          "difficulty": 1.054250002157017,
+          "config_or_rename": 0.019468404745230795,
+          "new_subsystem": 0.9659871044578757,
+          "security_critical": 0.003199633620497267,
+          "novel_algorithm": 0.0054888710375755895,
+          "convention_heavy": 0.7385350313247091
+        },
+        "decidedAt": "2026-12-21T03:24:31.880Z"
+      },
+      "storyGitRef": "0c68502b96f9fed48535a50ca8ba61f98d57a67a",
       "outOfScope": [
-        "No other calculator operations or changes are included.",
         "No changes to the existing `src/math.ts` or `test/math.test.ts` files."
-      ],
-      "workdirSource": "defaulted"
+      ]
     }
   ],
   "analysis": "Repository is a tiny throwaway TypeScript library (Bun + TS strict, no runtime deps). Layout: `src/` holds pure named-export functions, `test/` holds one `bun:test` file per source module. The single existing module is `src/math.ts:1-27` exporting `add`, `negate`, `min2`, `sign`, `clamp`; its test file is `test/math.test.ts:1-115`, which imports named exports from `../src/math` and groups per function in `describe` blocks with `expect(...).toBe(...)` assertions. `package.json:5-8` defines `test: bun test` and `typecheck: tsc --noEmit`; `tsconfig.json:3-9` enables `strict`, moduleResolution `bundler`, and includes both `src` and `test`, so any new file under either directory is automatically typechecked and discovered by Bun's test runner (default glob `*.test.ts`). Conventions from AGENTS.md: Bun + TypeScript strict, named exports only (no default exports), pure small functions, no new dependencies, one `bun:test` file per module. The spec's 'Creates: one source module under `src/` and its corresponding test under `test/`' together with the per-module test-file convention means the work is a NEW module `src/square.ts` exporting `square(n: number): number` plus a NEW `test/square.test.ts`; no existing file needs modification. Risks: none to backward compatibility — purely additive, no existing export changes. The only design decision is file placement (new module vs. appending to `src/math.ts`); the spec's explicit 'Creates' statement resolves it toward a new module, and the AC's phrasing 'its source module' is satisfied by `src/square.ts`. No migration path required (additive). Everything is a single simple story with no dependencies.",
