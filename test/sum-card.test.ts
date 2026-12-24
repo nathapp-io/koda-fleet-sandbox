@@ -1,9 +1,14 @@
 import { describe, expect, test } from 'bun:test'
+import { add } from '../src/math'
 import { clearSumLine, formatSumLine } from '../src/sum-card'
 
 describe('formatSumLine', () => {
   test('AC-1: formats 7 + 5 using the sum', () => {
     expect(formatSumLine(7, 5)).toBe('7 + 5 = 12')
+  })
+
+  test('AC-1: delegates arithmetic for varied operands to add', () => {
+    expect(formatSumLine(19, -4)).toBe(`19 + -4 = ${add(19, -4)}`)
   })
 })
 
