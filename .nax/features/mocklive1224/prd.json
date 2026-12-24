@@ -1,0 +1,64 @@
+{
+  "project": "koda-fleet-sandbox",
+  "feature": "mocklive1224",
+  "branchName": "feat/mocklive1224",
+  "createdAt": "2026-12-24T05:54:07.071Z",
+  "updatedAt": "2026-12-24T05:54:07.071Z",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Add banner helpers and standalone demo page",
+      "description": "**Goal** — Add `src/banner.ts` with `formatBanner` and `copyResult` helpers plus a standalone static demo page `demo/index.html` that shows the addition result in a compact one-line banner with a Copy button, following the mock layout.\n\n**Motivation** — The repository has no add demo page. A small local page makes `add()` results easy to view and copy.\n\n**Approach** — Integration: `src/math.ts` provides `add(a: number, b: number): number`. Add `src/banner.ts` with named exports:\n- `formatBanner(a: number, b: number): string` returns `<a> + <b> = <sum>` using `add()` from `src/math.ts`.\n- `copyResult(text: string, clipboard: { writeText(text: string): Promise<void> }): Promise<void>` delegates the text to the provided clipboard's `writeText` method.\n\nAdd `demo/index.html` as a static page following the mock layout at `.nax/features/mocklive1224/mocks/result-banner.html`, showing the banner line and a Copy button. The mock uses `<main>` with an `h1` ('Add demo'), a `.banner` `<section>` (`data-mock-id=\"result-banner\"`, `aria-label=\"Addition result\"`) containing a `.result` div (`<strong>12</strong> + <strong>8</strong> = <strong>20</strong>`) and `<button type=\"button\" data-mock-id=\"copy-button\">Copy</button>`, a `.note` paragraph, and inline CSS (flex space-between banner, 1px #d8e0ee border, 12px radius, white background, #2457d6 button, focus-visible outline, and a `@media (max-width: 420px)` stacked layout). In `demo/index.html` the banner text must be the output of `formatBanner(12, 8)` and the Copy button must invoke `copyResult` with that banner text and the browser clipboard (`navigator.clipboard`), e.g. via a `<script type=\"module\">` importing `{ formatBanner, copyResult }` from `../src/banner.ts`.\n\n**Scope** — In: `src/banner.ts` (named exports), `test/banner.test.ts` (Bun unit tests using `bun:test` and a fake clipboard object with `writeText`), and `demo/index.html`. Out: changes to `src/math.ts` or `add()`; extra calculator operations or demo features; DOM test libraries.\n\n**Interface**\n```typescript\nexport function formatBanner(a: number, b: number): string\nexport function copyResult(text: string, clipboard: { writeText(text: string): Promise<void> }): Promise<void>\n```",
+      "acceptanceCriteria": [
+        "formatBanner(12, 8) returns '12 + 8 = 20'",
+        "copyResult('12 + 8 = 20', fakeClipboard) passes the exact string '12 + 8 = 20' to fakeClipboard.writeText",
+        "copyResult returns a promise that resolves when the fake clipboard's writeText promise resolves",
+        "demo/index.html displays the formatted addition result and includes a Copy button that uses the clipboard helper (copyResult)"
+      ],
+      "tags": [
+        "feature",
+        "ui",
+        "demo"
+      ],
+      "dependencies": [],
+      "status": "pending",
+      "passes": false,
+      "attempts": 0,
+      "escalations": [],
+      "routing": {
+        "complexity": "simple",
+        "testStrategy": "tdd-simple",
+        "reasoning": "Purely additive story: one new pure helper module with two small functions, one bun:test file, and one static HTML page; no new dependencies, no existing code modified, standard patterns."
+      },
+      "contextFiles": [
+        "src/math.ts",
+        "test/math.test.ts",
+        "package.json",
+        "tsconfig.json",
+        ".nax/features/mocklive1224/mocks/result-banner.html"
+      ],
+      "expectedFiles": [
+        "src/banner.ts",
+        "test/banner.test.ts",
+        "demo/index.html"
+      ],
+      "suggestedCriteria": [
+        "formatBanner(a, b) derives its sum from add(a, b) so formatBanner(-3, 3) returns '-3 + 3 = 0'",
+        "copyResult returns the promise produced by clipboard.writeText so the returned promise rejects when writeText rejects"
+      ],
+      "outOfScope": [
+        "Changes to the behavior or signature of `add()`.",
+        "Additional calculator operations or demo features.",
+        "DOM test libraries; acceptance coverage uses Bun unit tests with a fake clipboard."
+      ],
+      "workdirSource": "defaulted"
+    }
+  ],
+  "analysis": "Repository layout: `src/math.ts` (src/math.ts:1-27) exports pure functions `add`, `negate`, `min2`, `sign`, `clamp` as named exports; `add(a, b)` returns `a + b`. Tests live in `test/math.test.ts` (one `bun:test` file per module) importing from `../src/math`. Tooling: `package.json` scripts `test: bun test`, `typecheck: tsc --noEmit`; `tsconfig.json` has `strict: true`, `module: ESNext`, `moduleResolution: bundler`, `types: [\"bun\"]`, and `include: [\"src\", \"test\"]` — a new `src/banner.ts` is covered automatically, `demo/` is not typechecked. Conventions from AGENTS.md: Bun + TypeScript strict, named exports only, no default exports, pure small functions, no new dependencies. Visual reference exists at `.nax/features/mocklive1224/mocks/result-banner.html` (33 lines): a `<main>` with an `h1` ('Add demo'), a `.banner` section (`data-mock-id=\"result-banner\"`, `aria-label=\"Addition result\"`) containing a `.result` div rendering `12 + 8 = 20` with `<strong>` around each number and a `<button type=\"button\" data-mock-id=\"copy-button\">Copy</button>`, plus a `.note` paragraph and inline CSS (flex layout, 12px radius, #2457d6 button, mobile breakpoint at 420px). Risks: none to existing code — `add()` must remain untouched (out of scope), and changes are purely additive. Architecture decision: keep formatting and clipboard delegation in a pure module `src/banner.ts` that takes an injected clipboard object so it is testable in Bun without DOM libraries; the static `demo/index.html` renders the banner line and wires the Copy button to the same helper via a module script (`navigator.clipboard`). No migration needed.",
+  "outOfScope": [
+    "Changes to the behavior or signature of `add()`.",
+    "Additional calculator operations or demo features.",
+    "DOM test libraries; acceptance coverage uses Bun unit tests with a fake clipboard."
+  ],
+  "routingProfile": "koda-job-cmy15bu17004e08qujw9wivp4"
+}
