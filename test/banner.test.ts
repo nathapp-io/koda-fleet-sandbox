@@ -55,19 +55,56 @@ describe('demo page', () => {
   test('AC-4: displays the result and wires Copy to the clipboard helper', async () => {
     const html = await readFile(new URL('../demo/index.html', import.meta.url), 'utf8')
 
-    expect(html).toContain('formatBanner(12, 8)')
-    expect(html).toContain("import { formatBanner, copyResult } from './banner.js'")
-    expect(html).toContain('navigator.clipboard')
-    expect(html).toContain('copyResult(result, navigator.clipboard)')
+    expect(html).toContain('id="result"')
     expect(html).toContain('data-mock-id="copy-button">Copy</button>')
-    expect(formatBrowserBanner(12, 8)).toBe('12 + 8 = 20')
+    const script = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1]
+    expect(script).toBeDefined()
+    const helperImport = /import\s*\{\s*formatBanner,\s*copyResult\s*\}\s*from\s*['"]\.\/banner\.js['"];?/
+    expect(script).toMatch(helperImport)
 
-    let copiedText = ''
-    await copyBrowserResult('12 + 8 = 20', {
-      writeText: async (text: string): Promise<void> => {
-        copiedText = text
+    const resultElement = { textContent: '' }
+    const listeners = new Map<string, () => void>()
+    const copyButton = {
+      addEventListener: (event: string, handler: () => void) => {
+        listeners.set(event, handler)
       },
-    })
-    expect(copiedText).toBe('12 + 8 = 20')
+    }
+    const documentStub = {
+      querySelector: (selector: string) => {
+        if (selector === '#result') return resultElement
+        if (selector === '[data-mock-id="copy-button"]') return copyButton
+        throw new Error(`Unexpected selector: ${selector}`)
+      },
+    }
+    const copiedTexts: string[] = []
+    const clipboard = {
+      writeText: async (text: string): Promise<void> => {
+        copiedTexts.push(text)
+      },
+    }
+    const copyCalls: Array<[string, typeof clipboard]> = []
+    const copyHelper = (text: string, target: typeof clipboard): Promise<void> => {
+      copyCalls.push([text, target])
+      return copyBrowserResult(text, target)
+    }
+
+    // Inject the imported browser helpers and browser globals without a DOM library.
+    const runScript = new Function(
+      'document', 'navigator', 'formatBanner', 'copyResult',
+      script!.replace(helperImport, ''),
+    )
+    runScript(documentStub, { clipboard }, formatBrowserBanner, copyHelper)
+
+    expect(resultElement.textContent).toBe('12 + 8 = 20')
+    expect(copyCalls).toEqual([])
+    expect(copiedTexts).toEqual([])
+    const click = listeners.get('click')
+    expect(click).toBeDefined()
+    click!()
+    await Promise.resolve()
+    expect(copyCalls).toHaveLength(1)
+    expect(copyCalls[0][0]).toBe('12 + 8 = 20')
+    expect(copyCalls[0][1]).toBe(clipboard)
+    expect(copiedTexts).toEqual(['12 + 8 = 20'])
   })
 })
