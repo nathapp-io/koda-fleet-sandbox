@@ -3,7 +3,7 @@
   "feature": "mockproof763",
   "branchName": "feat/mockproof763",
   "createdAt": "2026-12-24T10:47:55.144Z",
-  "updatedAt": "2026-12-24T10:47:55.144Z",
+  "updatedAt": "2026-12-24T10:52:47.295Z",
   "userStories": [
     {
       "id": "US-001",
@@ -20,14 +20,17 @@
         "demo"
       ],
       "dependencies": [],
-      "status": "pending",
-      "passes": false,
+      "status": "passed",
+      "passes": true,
       "attempts": 0,
       "escalations": [],
       "routing": {
         "complexity": "medium",
         "testStrategy": "tdd-simple",
-        "reasoning": "Three new files (static HTML page, one small pure TS helper, one Bun test file) using standard patterns with zero new dependencies and no existing code modified."
+        "reasoning": "Three new files (static HTML page, one small pure TS helper, one Bun test file) using standard patterns with zero new dependencies and no existing code modified.",
+        "initialComplexity": "medium",
+        "modelTier": "fast",
+        "initialModelTier": "fast"
       },
       "contextFiles": [
         "src/math.ts",
@@ -47,7 +50,30 @@
         "Calling `formatSumLine(2, 3)` returns exactly `2 + 3 = 5`.",
         "Calling `clearSumLine('7 + 5 = 12')` returns an empty string and leaves the passed-in string value unchanged."
       ],
-      "workdirSource": "defaulted"
+      "workdirSource": "defaulted",
+      "priorErrors": [],
+      "priorFailures": [],
+      "storyPoints": 1,
+      "classifierDecision": {
+        "mode": "shadow",
+        "model": "openrouter/~typesafe/jev-latest",
+        "level": 1,
+        "complexity": "simple",
+        "rung": {
+          "tier": "fast"
+        },
+        "confidence": 0.9,
+        "answers": {
+          "difficulty": 1.9,
+          "config_or_rename": 0.01,
+          "new_subsystem": 0.99,
+          "security_critical": 0,
+          "novel_algorithm": 0.01,
+          "convention_heavy": 0.51
+        },
+        "decidedAt": "2026-12-24T10:48:45.114Z"
+      },
+      "storyGitRef": "7b0e932e17983bd3ca657293690460ff223612fd"
     }
   ],
   "analysis": "Repository context (TypeScript + Bun, strict mode, zero runtime dependencies):\n- `src/math.ts` exports pure helpers; `add(a: number, b: number): number` (src/math.ts:1) is the only sum source and must NOT be modified. Existing functions are small, pure, named exports (no default exports) per AGENTS.md conventions.\n- `test/math.test.ts` uses `bun:test` (`describe`, `expect`, `test`) and imports source modules without file extensions (`../src/math`). A new `test/sum-card.test.ts` must mirror that convention.\n- `package.json` declares `\"type\": \"module\"`, scripts `test: bun test` and `typecheck: tsc --noEmit`; devDeps are only `@types/bun` and `typescript`. No build/bundler scripts exist and none may be added.\n- `tsconfig.json` is strict, `moduleResolution: bundler`, and `include: [\"src\", \"test\"]` — the new helper and its test are typechecked automatically; `demo/sum-card.html` is outside the TS program (no build step for it).\n- Approved mock at `.nax/features/mockproof763/mocks/sum-card-demo.html` defines the visual contract: centered `.card` (min-width layout, border/shadow), `.eyebrow` text \"Standalone demo\", `<h1>Sum card</h1>`, `<output class=\"result\" aria-live=\"polite\">7 + 5 = 12</output>`, and `<button type=\"button\">Clear</button>`, with an inline `<style>` block. The mock contains `data-mock-id` attributes (sum-card, result, clear-button) and a `<script type=\"application/json\" id=\"mock-data\">` block — both are mock anchors/sample data only and MUST NOT appear in the implementation.\n- `.nax/rules/live-check.md` requires functions in `src/` to be pure and covered by a test in `test/`.\n- AGENTS.md: named exports only, no default exports, keep functions pure and small, no new dependencies.\n\nTarget architecture / decisions:\n- New pure helper `src/sum-card.ts` exporting `formatSumLine(left: number, right: number): string` (computes sum via `add` from `./math` and returns exactly `\"<left> + <right> = <sum>\"`) and `clearSumLine(line?: string): string` (always returns `\"\"`, ignores and does not mutate any input or shared state).\n- New Bun test file `test/sum-card.test.ts` covering the populated line for (7, 5) === '7 + 5 = 12' and cleared state === ''. Since `formatSumLine` delegates to `add`, the existing add tests remain the regression anchor.\n- `demo/sum-card.html` is a static file: copy the mock's structure, layout and inline CSS, drop all `data-mock-id` attributes and the mock-data JSON script, and add a small inline browser-native `<script>` (no modules, no imports, no bundler) that writes `7 + 5 = 12` into the `<output>` on load and sets its textContent to empty string when the Clear button is clicked. The card and button stay in the DOM; the `.result:empty::before { content: ' '; }` rule keeps the empty line height.\n- No build/bundling step, no framework, no new dependencies, no changes to `src/math.ts` or `test/math.test.ts`.\n\nRisks: all changes are additive and isolated; only risk is drift from the approved mock (must preserve card structure, layout and styling verbatim, minus mock anchors). Migration: none needed.",
