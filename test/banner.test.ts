@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { copyResult, formatBanner } from '../src/banner'
+import { copyResult as copyBrowserResult, formatBanner as formatBrowserBanner } from '../demo/banner.js'
 
 describe('formatBanner', () => {
   test('AC-1: formats the addition result', () => {
@@ -47,9 +48,18 @@ describe('demo page', () => {
     const html = await readFile(new URL('../demo/index.html', import.meta.url), 'utf8')
 
     expect(html).toContain('formatBanner(12, 8)')
-    expect(html).toContain("import { formatBanner, copyResult } from '../src/banner.ts'")
+    expect(html).toContain("import { formatBanner, copyResult } from './banner.js'")
     expect(html).toContain('navigator.clipboard')
     expect(html).toContain('copyResult(result, navigator.clipboard)')
     expect(html).toContain('data-mock-id="copy-button">Copy</button>')
+    expect(formatBrowserBanner(12, 8)).toBe('12 + 8 = 20')
+
+    let copiedText = ''
+    await copyBrowserResult('12 + 8 = 20', {
+      writeText: async (text: string): Promise<void> => {
+        copiedText = text
+      },
+    })
+    expect(copiedText).toBe('12 + 8 = 20')
   })
 })
