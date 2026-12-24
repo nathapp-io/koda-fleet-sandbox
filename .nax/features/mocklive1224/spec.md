@@ -1,34 +1,42 @@
 UI impact: changes
 
-# SPEC: Add demo result banner
+# SPEC: Add standalone add-result demo page
 
 ## Summary
-Show the `add()` demo result as a compact one-line banner with the two inputs, their sum, and a Copy button. Use the published mock `.nax/features/mocklive1224/mocks/result-banner.html` as the visual reference.
+Add a standalone demo page in this repository showing the addition result in a compact one-line banner with a Copy button. Follow `.nax/features/mocklive1224/mocks/result-banner.html` as the visual reference.
 
 ## Motivation
-The add demo needs a quick, readable result and a convenient way to copy it.
+The repository has no add demo page. A small local page makes `add()` results easy to view and copy.
 
 ## Design
 
 ### Integration
-The repository currently provides `add(a: number, b: number): number` in `src/math.ts`. Present its inputs and returned sum in the demo UI; preserve the existing math behavior. The mock uses invented sample data (12 + 8 = 20).
+`src/math.ts` provides `add(a: number, b: number): number`. Add `src/banner.ts` with named exports:
+- `formatBanner(a: number, b: number): string` returns `<a> + <b> = <sum>` using `add()` from `src/math.ts`.
+- `copyResult(text: string, clipboard: { writeText(text: string): Promise<void> }): Promise<void>` delegates the text to the provided clipboard's `writeText` method.
+
+Add `demo/index.html` as a static page following the mock layout, showing the banner line and a Copy button.
 
 ## Stories
 
-### US-001 — Show and copy the addition result
-Deliver the result banner shown in `.nax/features/mocklive1224/mocks/result-banner.html`.
+### US-001 — Add banner helpers and standalone demo page
+Implement the banner helpers and static demo page in this repository. Follow `.nax/features/mocklive1224/mocks/result-banner.html` for the page layout.
 
 - **Context Files:** `src/math.ts`
-- **Creates:** demo page/banner UI as needed
+- **Creates:** `src/banner.ts`
+- **Creates:** `demo/index.html`
 
 ## Acceptance Criteria
 
-- **US-001** [unit] The banner presents the two values supplied to `add()` and the resulting sum on one line.
-- **US-001** [unit] Activating Copy copies the displayed addition result to the clipboard.
+- **US-001** [unit] A Bun unit test verifies `formatBanner(12, 8)` returns `12 + 8 = 20`.
+- **US-001** [unit] A Bun unit test verifies `copyResult('12 + 8 = 20', fakeClipboard)` passes that exact text to the fake clipboard's `writeText` method.
+- **US-001** [unit] A Bun unit test verifies `copyResult` returns a promise that resolves when the fake clipboard's `writeText` promise resolves.
+- **US-001** [unit] `demo/index.html` displays the formatted addition result and includes a Copy button that uses the clipboard helper.
 
 ### Seams
-None. The banner is a UI presentation of the existing `add()` function, with no separate producer/consumer story.
+None. The page and helpers are delivered together in US-001.
 
 ## Out of Scope
 - Changes to the behavior or signature of `add()`.
 - Additional calculator operations or demo features.
+- DOM test libraries; acceptance coverage uses Bun unit tests with a fake clipboard.
