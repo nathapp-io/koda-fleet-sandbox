@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add result demo</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #f5f7fb; }
+  body { margin: 0; padding: 48px 20px; }
+  main { max-width: 620px; margin: auto; }
+  h1 { margin: 0 0 18px; font-size: 1.25rem; }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; border: 1px solid #d8e0ee; border-radius: 12px; background: white; box-shadow: 0 4px 16px #1720330a; }
+  .result { font-size: 1rem; line-height: 1.5; }
+  .result strong { font-variant-numeric: tabular-nums; }
+  button { border: 0; border-radius: 8px; padding: 9px 14px; background: #2457d6; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+  button:hover { background: #1948bd; }
+  button:focus-visible { outline: 3px solid #9bb7ff; outline-offset: 2px; }
+  .note { margin-top: 12px; color: #5b6578; font-size: .85rem; }
+  @media (max-width: 420px) { .banner { align-items: flex-start; flex-direction: column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Add demo</h1>
+  <section class="banner" data-mock-id="result-banner" aria-label="Addition result">
+    <div class="result" id="result"></div>
+    <button type="button" data-mock-id="copy-button">Copy</button>
+  </section>
+  <p class="note">Copy the addition result to your clipboard.</p>
+</main>
+<script type="module">
+  import { formatBanner, copyResult } from '../src/banner.ts'
+
+  const result = formatBanner(12, 8)
+  document.querySelector('#result').textContent = result
+  document.querySelector('[data-mock-id="copy-button"]').addEventListener('click', () => {
+    void copyResult(result, navigator.clipboard)
+  })
+</script>
+</body>
+</html>
