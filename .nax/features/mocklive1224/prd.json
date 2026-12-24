@@ -3,7 +3,7 @@
   "feature": "mocklive1224",
   "branchName": "feat/mocklive1224",
   "createdAt": "2026-12-24T05:54:07.071Z",
-  "updatedAt": "2026-12-24T05:54:07.071Z",
+  "updatedAt": "2026-12-24T05:59:10.963Z",
   "userStories": [
     {
       "id": "US-001",
@@ -21,14 +21,17 @@
         "demo"
       ],
       "dependencies": [],
-      "status": "pending",
-      "passes": false,
+      "status": "passed",
+      "passes": true,
       "attempts": 0,
       "escalations": [],
       "routing": {
         "complexity": "simple",
         "testStrategy": "tdd-simple",
-        "reasoning": "Purely additive story: one new pure helper module with two small functions, one bun:test file, and one static HTML page; no new dependencies, no existing code modified, standard patterns."
+        "reasoning": "Purely additive story: one new pure helper module with two small functions, one bun:test file, and one static HTML page; no new dependencies, no existing code modified, standard patterns.",
+        "initialComplexity": "simple",
+        "modelTier": "fast",
+        "initialModelTier": "fast"
       },
       "contextFiles": [
         "src/math.ts",
@@ -46,12 +49,30 @@
         "formatBanner(a, b) derives its sum from add(a, b) so formatBanner(-3, 3) returns '-3 + 3 = 0'",
         "copyResult returns the promise produced by clipboard.writeText so the returned promise rejects when writeText rejects"
       ],
-      "outOfScope": [
-        "Changes to the behavior or signature of `add()`.",
-        "Additional calculator operations or demo features.",
-        "DOM test libraries; acceptance coverage uses Bun unit tests with a fake clipboard."
-      ],
-      "workdirSource": "defaulted"
+      "workdirSource": "defaulted",
+      "priorErrors": [],
+      "priorFailures": [],
+      "storyPoints": 1,
+      "classifierDecision": {
+        "mode": "shadow",
+        "model": "openrouter/~typesafe/jev-latest",
+        "level": 1,
+        "complexity": "simple",
+        "rung": {
+          "tier": "fast"
+        },
+        "confidence": 0.93,
+        "answers": {
+          "difficulty": 1.93,
+          "config_or_rename": 0.01,
+          "new_subsystem": 0.99,
+          "security_critical": 0.01,
+          "novel_algorithm": 0.02,
+          "convention_heavy": 0.54
+        },
+        "decidedAt": "2026-12-24T05:54:50.122Z"
+      },
+      "storyGitRef": "30b66359e9c831849e0c080c98d9461f21b566a1"
     }
   ],
   "analysis": "Repository layout: `src/math.ts` (src/math.ts:1-27) exports pure functions `add`, `negate`, `min2`, `sign`, `clamp` as named exports; `add(a, b)` returns `a + b`. Tests live in `test/math.test.ts` (one `bun:test` file per module) importing from `../src/math`. Tooling: `package.json` scripts `test: bun test`, `typecheck: tsc --noEmit`; `tsconfig.json` has `strict: true`, `module: ESNext`, `moduleResolution: bundler`, `types: [\"bun\"]`, and `include: [\"src\", \"test\"]` — a new `src/banner.ts` is covered automatically, `demo/` is not typechecked. Conventions from AGENTS.md: Bun + TypeScript strict, named exports only, no default exports, pure small functions, no new dependencies. Visual reference exists at `.nax/features/mocklive1224/mocks/result-banner.html` (33 lines): a `<main>` with an `h1` ('Add demo'), a `.banner` section (`data-mock-id=\"result-banner\"`, `aria-label=\"Addition result\"`) containing a `.result` div rendering `12 + 8 = 20` with `<strong>` around each number and a `<button type=\"button\" data-mock-id=\"copy-button\">Copy</button>`, plus a `.note` paragraph and inline CSS (flex layout, 12px radius, #2457d6 button, mobile breakpoint at 420px). Risks: none to existing code — `add()` must remain untouched (out of scope), and changes are purely additive. Architecture decision: keep formatting and clipboard delegation in a pure module `src/banner.ts` that takes an injected clipboard object so it is testable in Bun without DOM libraries; the static `demo/index.html` renders the banner line and wires the Copy button to the same helper via a module script (`navigator.clipboard`). No migration needed.",
