@@ -1,0 +1,60 @@
+{
+  "project": "koda-fleet-sandbox",
+  "feature": "mockproof763",
+  "branchName": "feat/mockproof763",
+  "createdAt": "2026-12-24T10:47:55.144Z",
+  "updatedAt": "2026-12-24T10:47:55.144Z",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Build and test the standalone sum card",
+      "description": "**Goal** — Add the static demo page `demo/sum-card.html` plus the pure TypeScript helper `src/sum-card.ts` and its Bun tests `test/sum-card.test.ts`, displaying `7 + 5 = 12` with a Clear button that empties the result line.\n\n**Motivation** — The repository currently provides calculator-style TypeScript functions and Bun tests, but no standalone page demonstrating `add`. This adds a directly viewable demo in the repository without introducing an application framework or build pipeline.\n\n**Approach** —\n### Integration\n- Existing `src/math.ts` exports the pure function `add(a: number, b: number): number`; use it in the TypeScript helper to calculate the displayed value.\n- Existing tests use Bun's `bun:test` conventions in `test/math.test.ts`; add a separate test file for the new helper.\n- Keep new TypeScript functions pure, small, and covered by tests, consistent with `.nax/rules/live-check.md`.\n- The standalone HTML page uses inline browser-native JavaScript for rendering `7 + 5 = 12` and clearing the line. This script repeats the tiny behavior rather than importing TypeScript; the page has no build or bundling dependency.\n\nPage construction: build `demo/sum-card.html` from the approved mock at `.nax/features/mockproof763/mocks/sum-card-demo.html` (v2), preserving its card structure, layout, and styling verbatim (the inline `<style>` block, `<main class=\"card\">`, `.eyebrow` \"Standalone demo\", `<h1>Sum card</h1>`, `<output class=\"result\" aria-live=\"polite\">`, and `<button type=\"button\">Clear</button>`). The mock's `data-mock-id` attributes (sum-card, result, clear-button) are comment anchors only and MUST NOT appear in the implementation; likewise omit the mock's `<script type=\"application/json\" id=\"mock-data\">` sample-data block. Replace the mock-only data with a small inline browser-native `<script>` at the end of `<body>` that on load sets the result output's textContent to exactly `7 + 5 = 12` (no imports, no module graph, no build step), and on Clear button click empties the result output's textContent to the empty string while the card and Clear button remain visible and unchanged. The page must work when opened directly as a static file.\n\nHelper module: `src/sum-card.ts` exports named pure functions only (no default exports). `formatSumLine(left, right)` delegates the arithmetic to `add` imported from `./math` and returns exactly `${left} + ${right} = ${add(left, right)}`. `clearSumLine` returns the empty string `\"\"` and must neither mutate any argument passed to it nor hold or alter any shared/module state.\n\n**Scope** — In: `demo/sum-card.html`, `src/sum-card.ts`, `test/sum-card.test.ts`. Out: any change to `src/math.ts` or `test/math.test.ts`; any framework, bundler, build script, or new dependency; calculator inputs or configurable operands; any TS-to-browser import for the demo page.\n\n**Interface** —\n```typescript\n// src/sum-card.ts\nexport function formatSumLine(left: number, right: number): string\nexport function clearSumLine(line?: string): string\n```",
+      "acceptanceCriteria": [
+        "[unit] Importing `formatSumLine` from `src/sum-card.ts` and calling it with `7` and `5` produces exactly `7 + 5 = 12`; the helper obtains the sum through the existing `add` function in `src/math.ts`.",
+        "[unit] Calling `clearSumLine` from `src/sum-card.ts` returns an empty string, representing the cleared result line without mutating input or shared state.",
+        "[integration] Opening `demo/sum-card.html` displays one result line containing exactly `7 + 5 = 12`; activating its Clear button empties that line while leaving the card and Clear button visible, using only its inline browser-native script and requiring no build or bundling step."
+      ],
+      "tags": [
+        "feature",
+        "ui",
+        "demo"
+      ],
+      "dependencies": [],
+      "status": "pending",
+      "passes": false,
+      "attempts": 0,
+      "escalations": [],
+      "routing": {
+        "complexity": "medium",
+        "testStrategy": "tdd-simple",
+        "reasoning": "Three new files (static HTML page, one small pure TS helper, one Bun test file) using standard patterns with zero new dependencies and no existing code modified."
+      },
+      "contextFiles": [
+        "src/math.ts",
+        "test/math.test.ts",
+        ".nax/features/mockproof763/mocks/sum-card-demo.html",
+        "package.json",
+        ".nax/rules/live-check.md"
+      ],
+      "expectedFiles": [
+        "demo/sum-card.html",
+        "src/sum-card.ts",
+        "test/sum-card.test.ts"
+      ],
+      "suggestedCriteria": [
+        "The rendered markup of `demo/sum-card.html` contains no `data-mock-id` attributes.",
+        "Activating Clear twice in a row leaves the result line as an empty string and the Clear button still present.",
+        "Calling `formatSumLine(2, 3)` returns exactly `2 + 3 = 5`.",
+        "Calling `clearSumLine('7 + 5 = 12')` returns an empty string and leaves the passed-in string value unchanged."
+      ],
+      "workdirSource": "defaulted"
+    }
+  ],
+  "analysis": "Repository context (TypeScript + Bun, strict mode, zero runtime dependencies):\n- `src/math.ts` exports pure helpers; `add(a: number, b: number): number` (src/math.ts:1) is the only sum source and must NOT be modified. Existing functions are small, pure, named exports (no default exports) per AGENTS.md conventions.\n- `test/math.test.ts` uses `bun:test` (`describe`, `expect`, `test`) and imports source modules without file extensions (`../src/math`). A new `test/sum-card.test.ts` must mirror that convention.\n- `package.json` declares `\"type\": \"module\"`, scripts `test: bun test` and `typecheck: tsc --noEmit`; devDeps are only `@types/bun` and `typescript`. No build/bundler scripts exist and none may be added.\n- `tsconfig.json` is strict, `moduleResolution: bundler`, and `include: [\"src\", \"test\"]` — the new helper and its test are typechecked automatically; `demo/sum-card.html` is outside the TS program (no build step for it).\n- Approved mock at `.nax/features/mockproof763/mocks/sum-card-demo.html` defines the visual contract: centered `.card` (min-width layout, border/shadow), `.eyebrow` text \"Standalone demo\", `<h1>Sum card</h1>`, `<output class=\"result\" aria-live=\"polite\">7 + 5 = 12</output>`, and `<button type=\"button\">Clear</button>`, with an inline `<style>` block. The mock contains `data-mock-id` attributes (sum-card, result, clear-button) and a `<script type=\"application/json\" id=\"mock-data\">` block — both are mock anchors/sample data only and MUST NOT appear in the implementation.\n- `.nax/rules/live-check.md` requires functions in `src/` to be pure and covered by a test in `test/`.\n- AGENTS.md: named exports only, no default exports, keep functions pure and small, no new dependencies.\n\nTarget architecture / decisions:\n- New pure helper `src/sum-card.ts` exporting `formatSumLine(left: number, right: number): string` (computes sum via `add` from `./math` and returns exactly `\"<left> + <right> = <sum>\"`) and `clearSumLine(line?: string): string` (always returns `\"\"`, ignores and does not mutate any input or shared state).\n- New Bun test file `test/sum-card.test.ts` covering the populated line for (7, 5) === '7 + 5 = 12' and cleared state === ''. Since `formatSumLine` delegates to `add`, the existing add tests remain the regression anchor.\n- `demo/sum-card.html` is a static file: copy the mock's structure, layout and inline CSS, drop all `data-mock-id` attributes and the mock-data JSON script, and add a small inline browser-native `<script>` (no modules, no imports, no bundler) that writes `7 + 5 = 12` into the `<output>` on load and sets its textContent to empty string when the Clear button is clicked. The card and button stay in the DOM; the `.result:empty::before { content: ' '; }` rule keeps the empty line height.\n- No build/bundling step, no framework, no new dependencies, no changes to `src/math.ts` or `test/math.test.ts`.\n\nRisks: all changes are additive and isolated; only risk is drift from the approved mock (must preserve card structure, layout and styling verbatim, minus mock anchors). Migration: none needed.",
+  "outOfScope": [
+    "No general-purpose calculator inputs or configurable operands.",
+    "No framework, build pipeline, bundling step, or new dependency for the demo.",
+    "No changes to the existing `add` implementation or unrelated math functions."
+  ],
+  "routingProfile": "koda-job-cmy1ft67300bf08rysnzoylil"
+}
