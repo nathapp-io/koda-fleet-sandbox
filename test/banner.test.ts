@@ -44,6 +44,14 @@ describe('copyResult', () => {
 })
 
 describe('demo page', () => {
+  test('AC-4: serves the browser bundle generated from src/banner.ts', async () => {
+    const served = await readFile(new URL('../demo/banner.js', import.meta.url), 'utf8')
+    const built = await Bun.build({ entrypoints: ['./src/banner.ts'], target: 'browser', format: 'esm' })
+
+    expect(built.success).toBe(true)
+    expect(served).toBe(await built.outputs[0].text())
+  })
+
   test('AC-4: displays the result and wires Copy to the clipboard helper', async () => {
     const html = await readFile(new URL('../demo/index.html', import.meta.url), 'utf8')
 
