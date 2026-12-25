@@ -1,3 +1,7 @@
+export function average(a: number, b: number): number {
+  return (a + b) / 2
+}
+
 export function add(a: number, b: number): number {
   return a + b
 }

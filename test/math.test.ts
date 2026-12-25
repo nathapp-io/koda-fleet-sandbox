@@ -1,5 +1,19 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, min2, negate, sign } from '../src/math'
+import { add, average, clamp, min2, negate, sign } from '../src/math'
+
+describe('average', () => {
+  test('AC-1: average(2, 4) returns 3', () => {
+    expect(average(2, 4)).toBe(3)
+  })
+
+  test('AC-2: average(-2, 2) returns 0', () => {
+    expect(average(-2, 2)).toBe(0)
+  })
+
+  test('AC-3: average(1, 2) returns 1.5', () => {
+    expect(average(1, 2)).toBe(1.5)
+  })
+})
 
 describe('add', () => {
   test('adds two numbers', () => {
