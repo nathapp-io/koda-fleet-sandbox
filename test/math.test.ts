@@ -10,6 +10,7 @@ import {
   min2,
   negate,
   sign,
+  sumOf,
 } from '../src/math'
 
 describe('add', () => {
@@ -223,6 +224,36 @@ describe('isMultipleOf', () => {
   test('AC8: is callable as a named export with a two-number signature', () => {
     const callable: (n: number, d: number) => boolean = isMultipleOf
     expect(callable(10, 2)).toBe(true)
+  })
+})
+
+describe('sumOf', () => {
+  test('AC1: sumOf([]) returns canonical positive zero for an empty list', () => {
+    expect(sumOf([])).toBe(0)
+    expect(Object.is(sumOf([]), 0)).toBe(true)
+  })
+
+  test('AC2: sumOf([5]) returns 5 for one number', () => {
+    expect(sumOf([5])).toBe(5)
+  })
+
+  test('AC3: sumOf([1, 2, 3]) returns 6 for three numbers', () => {
+    expect(sumOf([1, 2, 3])).toBe(6)
+  })
+
+  test('AC4: accepts a readonly array and leaves it untouched', () => {
+    const numbers: readonly number[] = Object.freeze([1, -2, 4])
+    expect(sumOf(numbers)).toBe(3)
+    expect(numbers).toEqual([1, -2, 4])
+  })
+
+  test('AC5: summing negative numbers keeps the sign', () => {
+    expect(sumOf([-1, -2, -3])).toBe(-6)
+  })
+
+  test('AC6: is callable as a named export with a readonly-number-array signature', () => {
+    const callable: (numbers: readonly number[]) => number = sumOf
+    expect(callable([2, 3])).toBe(5)
   })
 })
 
