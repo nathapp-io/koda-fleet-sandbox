@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, min2, negate, sign } from '../src/math'
+import {
+  add,
+  clamp,
+  cubeOf,
+  halfOf,
+  isMultipleOf,
+  isNegative,
+  lastDigit,
+  min2,
+  negate,
+  sign,
+} from '../src/math'
 
 describe('add', () => {
   test('adds two numbers', () => {
@@ -56,6 +67,162 @@ describe('min2', () => {
   test('N-AC7: existing add and negate results are unchanged', () => {
     expect(add(2, 3)).toBe(5)
     expect(negate(5)).toBe(-5)
+  })
+})
+
+describe('cubeOf', () => {
+  test('AC1: cubeOf(3) returns 27', () => {
+    expect(cubeOf(3)).toBe(27)
+  })
+
+  test('AC2: cubeOf(-2) returns -8', () => {
+    expect(cubeOf(-2)).toBe(-8)
+  })
+
+  test('AC3: cubeOf(0) returns 0', () => {
+    expect(cubeOf(0)).toBe(0)
+    expect(Object.is(cubeOf(0), 0)).toBe(true)
+  })
+
+  test('AC4: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = cubeOf
+    expect(callable(2)).toBe(8)
+  })
+})
+
+describe('isNegative', () => {
+  test('AC1: isNegative(-1) returns true', () => {
+    expect(isNegative(-1)).toBe(true)
+  })
+
+  test('AC2: isNegative(3) returns false', () => {
+    expect(isNegative(3)).toBe(false)
+  })
+
+  test('AC3: isNegative(-0.5) returns true', () => {
+    expect(isNegative(-0.5)).toBe(true)
+  })
+
+  test('AC4: isNegative(0) returns false', () => {
+    expect(isNegative(0)).toBe(false)
+  })
+
+  test('AC5: isNegative(-0) returns false', () => {
+    expect(isNegative(-0)).toBe(false)
+  })
+
+  test('AC6: isNegative(NaN) returns false', () => {
+    expect(isNegative(NaN)).toBe(false)
+  })
+
+  test('AC7: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => boolean = isNegative
+    expect(callable(-2)).toBe(true)
+  })
+})
+
+describe('halfOf', () => {
+  test('AC1: halfOf(8) returns 4 for an even number', () => {
+    expect(halfOf(8)).toBe(4)
+  })
+
+  test('AC2: halfOf(3) returns 1.5 for an odd number', () => {
+    expect(halfOf(3)).toBe(1.5)
+  })
+
+  test('AC3: halfOf(0) returns canonical positive zero', () => {
+    expect(halfOf(0)).toBe(0)
+    expect(Object.is(halfOf(0), 0)).toBe(true)
+  })
+
+  test('AC4: halfOf(-9) returns -4.5 for a negative odd number', () => {
+    expect(halfOf(-9)).toBe(-4.5)
+  })
+
+  test('AC5: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = halfOf
+    expect(callable(6)).toBe(3)
+  })
+})
+
+describe('lastDigit', () => {
+  test('AC1: lastDigit(0) returns 0', () => {
+    expect(lastDigit(0)).toBe(0)
+    expect(Object.is(lastDigit(0), 0)).toBe(true)
+  })
+
+  test('AC2: lastDigit(17) returns 7', () => {
+    expect(lastDigit(17)).toBe(7)
+  })
+
+  test('AC3: lastDigit(-17) returns 7, never negative', () => {
+    expect(lastDigit(-17)).toBe(7)
+  })
+
+  test('AC4: lastDigit(1.5) throws the exact RangeError', () => {
+    expect(() => lastDigit(1.5)).toThrow(RangeError)
+    expect(() => lastDigit(1.5)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+  })
+
+  test('AC5: lastDigit(-9) and lastDigit(9) return the same digit', () => {
+    expect(lastDigit(-9)).toBe(9)
+    expect(lastDigit(9)).toBe(9)
+  })
+
+  test('AC6: lastDigit(-0) returns canonical positive zero', () => {
+    expect(Object.is(lastDigit(-0), 0)).toBe(true)
+  })
+
+  test('AC7: non-integers NaN and Infinity also throw the exact RangeError', () => {
+    expect(() => lastDigit(NaN)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+    expect(() => lastDigit(Infinity)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+  })
+
+  test('AC8: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = lastDigit
+    expect(callable(42)).toBe(2)
+  })
+})
+
+describe('isMultipleOf', () => {
+  test('AC1: isMultipleOf(12, 3) returns true for a multiple', () => {
+    expect(isMultipleOf(12, 3)).toBe(true)
+  })
+
+  test('AC2: isMultipleOf(12, 5) returns false for a non-multiple', () => {
+    expect(isMultipleOf(12, 5)).toBe(false)
+  })
+
+  test('AC3: isMultipleOf(-12, 3) returns true for a negative multiple', () => {
+    expect(isMultipleOf(-12, 3)).toBe(true)
+  })
+
+  test('AC4: isMultipleOf(12, 0) returns false when d is 0', () => {
+    expect(isMultipleOf(12, 0)).toBe(false)
+  })
+
+  test('AC5: isMultipleOf(0, 0) returns false when both are 0', () => {
+    expect(isMultipleOf(0, 0)).toBe(false)
+  })
+
+  test('AC6: isMultipleOf(0, 5) returns true for zero with a non-zero divisor', () => {
+    expect(isMultipleOf(0, 5)).toBe(true)
+  })
+
+  test('AC7: a negative divisor behaves like its positive counterpart', () => {
+    expect(isMultipleOf(12, -3)).toBe(true)
+    expect(isMultipleOf(12, -5)).toBe(false)
+  })
+
+  test('AC8: is callable as a named export with a two-number signature', () => {
+    const callable: (n: number, d: number) => boolean = isMultipleOf
+    expect(callable(10, 2)).toBe(true)
   })
 })
 
