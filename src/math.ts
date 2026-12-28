@@ -35,6 +35,11 @@ export function lastDigit(n: number): number {
   return Math.abs(n % 10)
 }
 
+export function isMultipleOf(n: number, d: number): boolean {
+  if (d === 0) return false
+  return n % d === 0
+}
+
 export function clamp(x: number, lo: number, hi: number): number {
   if (Number.isNaN(x) || Number.isNaN(lo) || Number.isNaN(hi)) return NaN
   if (lo > hi) throw new RangeError('clamp: lo must be <= hi')

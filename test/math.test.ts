@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, cubeOf, halfOf, isNegative, lastDigit, min2, negate, sign } from '../src/math'
+import {
+  add,
+  clamp,
+  cubeOf,
+  halfOf,
+  isMultipleOf,
+  isNegative,
+  lastDigit,
+  min2,
+  negate,
+  sign,
+} from '../src/math'
 
 describe('add', () => {
   test('adds two numbers', () => {
@@ -176,6 +187,42 @@ describe('lastDigit', () => {
   test('AC8: is callable as a named export with a number signature', () => {
     const callable: (n: number) => number = lastDigit
     expect(callable(42)).toBe(2)
+  })
+})
+
+describe('isMultipleOf', () => {
+  test('AC1: isMultipleOf(12, 3) returns true for a multiple', () => {
+    expect(isMultipleOf(12, 3)).toBe(true)
+  })
+
+  test('AC2: isMultipleOf(12, 5) returns false for a non-multiple', () => {
+    expect(isMultipleOf(12, 5)).toBe(false)
+  })
+
+  test('AC3: isMultipleOf(-12, 3) returns true for a negative multiple', () => {
+    expect(isMultipleOf(-12, 3)).toBe(true)
+  })
+
+  test('AC4: isMultipleOf(12, 0) returns false when d is 0', () => {
+    expect(isMultipleOf(12, 0)).toBe(false)
+  })
+
+  test('AC5: isMultipleOf(0, 0) returns false when both are 0', () => {
+    expect(isMultipleOf(0, 0)).toBe(false)
+  })
+
+  test('AC6: isMultipleOf(0, 5) returns true for zero with a non-zero divisor', () => {
+    expect(isMultipleOf(0, 5)).toBe(true)
+  })
+
+  test('AC7: a negative divisor behaves like its positive counterpart', () => {
+    expect(isMultipleOf(12, -3)).toBe(true)
+    expect(isMultipleOf(12, -5)).toBe(false)
+  })
+
+  test('AC8: is callable as a named export with a two-number signature', () => {
+    const callable: (n: number, d: number) => boolean = isMultipleOf
+    expect(callable(10, 2)).toBe(true)
   })
 })
 
