@@ -22,6 +22,10 @@ export function cubeOf(n: number): number {
   return n * n * n
 }
 
+export function isNegative(n: number): boolean {
+  return n < 0
+}
+
 export function clamp(x: number, lo: number, hi: number): number {
   if (Number.isNaN(x) || Number.isNaN(lo) || Number.isNaN(hi)) return NaN
   if (lo > hi) throw new RangeError('clamp: lo must be <= hi')
