@@ -30,6 +30,11 @@ export function halfOf(n: number): number {
   return n / 2
 }
 
+export function lastDigit(n: number): number {
+  if (!Number.isInteger(n)) throw new RangeError('lastDigit: integers only')
+  return Math.abs(n % 10)
+}
+
 export function clamp(x: number, lo: number, hi: number): number {
   if (Number.isNaN(x) || Number.isNaN(lo) || Number.isNaN(hi)) return NaN
   if (lo > hi) throw new RangeError('clamp: lo must be <= hi')

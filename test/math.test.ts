@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, cubeOf, halfOf, isNegative, min2, negate, sign } from '../src/math'
+import { add, clamp, cubeOf, halfOf, isNegative, lastDigit, min2, negate, sign } from '../src/math'
 
 describe('add', () => {
   test('adds two numbers', () => {
@@ -131,6 +131,51 @@ describe('halfOf', () => {
   test('AC5: is callable as a named export with a number signature', () => {
     const callable: (n: number) => number = halfOf
     expect(callable(6)).toBe(3)
+  })
+})
+
+describe('lastDigit', () => {
+  test('AC1: lastDigit(0) returns 0', () => {
+    expect(lastDigit(0)).toBe(0)
+    expect(Object.is(lastDigit(0), 0)).toBe(true)
+  })
+
+  test('AC2: lastDigit(17) returns 7', () => {
+    expect(lastDigit(17)).toBe(7)
+  })
+
+  test('AC3: lastDigit(-17) returns 7, never negative', () => {
+    expect(lastDigit(-17)).toBe(7)
+  })
+
+  test('AC4: lastDigit(1.5) throws the exact RangeError', () => {
+    expect(() => lastDigit(1.5)).toThrow(RangeError)
+    expect(() => lastDigit(1.5)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+  })
+
+  test('AC5: lastDigit(-9) and lastDigit(9) return the same digit', () => {
+    expect(lastDigit(-9)).toBe(9)
+    expect(lastDigit(9)).toBe(9)
+  })
+
+  test('AC6: lastDigit(-0) returns canonical positive zero', () => {
+    expect(Object.is(lastDigit(-0), 0)).toBe(true)
+  })
+
+  test('AC7: non-integers NaN and Infinity also throw the exact RangeError', () => {
+    expect(() => lastDigit(NaN)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+    expect(() => lastDigit(Infinity)).toThrow(
+      new RangeError('lastDigit: integers only'),
+    )
+  })
+
+  test('AC8: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = lastDigit
+    expect(callable(42)).toBe(2)
   })
 })
 
