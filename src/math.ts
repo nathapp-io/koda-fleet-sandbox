@@ -40,6 +40,12 @@ export function isMultipleOf(n: number, d: number): boolean {
   return n % d === 0
 }
 
+export function sumOf(numbers: readonly number[]): number {
+  let total = 0
+  for (const n of numbers) total += n
+  return total
+}
+
 export function clamp(x: number, lo: number, hi: number): number {
   if (Number.isNaN(x) || Number.isNaN(lo) || Number.isNaN(hi)) return NaN
   if (lo > hi) throw new RangeError('clamp: lo must be <= hi')
