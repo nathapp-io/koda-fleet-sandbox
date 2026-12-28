@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, cubeOf, isNegative, min2, negate, sign } from '../src/math'
+import { add, clamp, cubeOf, halfOf, isNegative, min2, negate, sign } from '../src/math'
 
 describe('add', () => {
   test('adds two numbers', () => {
@@ -107,6 +107,30 @@ describe('isNegative', () => {
   test('AC7: is callable as a named export with a number signature', () => {
     const callable: (n: number) => boolean = isNegative
     expect(callable(-2)).toBe(true)
+  })
+})
+
+describe('halfOf', () => {
+  test('AC1: halfOf(8) returns 4 for an even number', () => {
+    expect(halfOf(8)).toBe(4)
+  })
+
+  test('AC2: halfOf(3) returns 1.5 for an odd number', () => {
+    expect(halfOf(3)).toBe(1.5)
+  })
+
+  test('AC3: halfOf(0) returns canonical positive zero', () => {
+    expect(halfOf(0)).toBe(0)
+    expect(Object.is(halfOf(0), 0)).toBe(true)
+  })
+
+  test('AC4: halfOf(-9) returns -4.5 for a negative odd number', () => {
+    expect(halfOf(-9)).toBe(-4.5)
+  })
+
+  test('AC5: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = halfOf
+    expect(callable(6)).toBe(3)
   })
 })
 
