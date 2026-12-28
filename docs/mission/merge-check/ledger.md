@@ -1,0 +1,16 @@
+# Ledger — merge-check
+
+Plan: `docs/mission-plan-5.md` (six steps, one per phase). Findings are listed open until a later
+phase addresses them.
+
+## Phases
+
+- Phase 1: step 1 `cubeOf(n)` built in `src/math.ts` with tests in `test/math.test.ts`; `bun test` 26 pass / 0 fail, `bun run typecheck` clean. Details: `docs/mission/merge-check/phase-1.md`.
+
+## Open findings
+
+None.
+
+## Questions for a person
+
+None.

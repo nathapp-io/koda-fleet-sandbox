@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { add, clamp, min2, negate, sign } from '../src/math'
+import { add, clamp, cubeOf, min2, negate, sign } from '../src/math'
 
 describe('add', () => {
   test('adds two numbers', () => {
@@ -56,6 +56,26 @@ describe('min2', () => {
   test('N-AC7: existing add and negate results are unchanged', () => {
     expect(add(2, 3)).toBe(5)
     expect(negate(5)).toBe(-5)
+  })
+})
+
+describe('cubeOf', () => {
+  test('AC1: cubeOf(3) returns 27', () => {
+    expect(cubeOf(3)).toBe(27)
+  })
+
+  test('AC2: cubeOf(-2) returns -8', () => {
+    expect(cubeOf(-2)).toBe(-8)
+  })
+
+  test('AC3: cubeOf(0) returns 0', () => {
+    expect(cubeOf(0)).toBe(0)
+    expect(Object.is(cubeOf(0), 0)).toBe(true)
+  })
+
+  test('AC4: is callable as a named export with a number signature', () => {
+    const callable: (n: number) => number = cubeOf
+    expect(callable(2)).toBe(8)
   })
 })
 
