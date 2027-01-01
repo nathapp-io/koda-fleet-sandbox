@@ -1,0 +1,9 @@
+name: live-check
+on: pull_request
+permissions: {}
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: sleep 300
